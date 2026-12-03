@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Quiz de Geografia e Bandeiras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090d;
+    --card:rgba(255,255,255,.04);
+    --border:rgba(255,255,255,.09);
+    --text:#f2f4f8;
+    --muted:#98a1b2;
+    --accent:#7c5cff;
+    --accent2:#22d3ee;
+    --green:#22c55e;
+    --red:#ef4444;
+    --radius:18px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  .bg-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .bg-glow::before,.bg-glow::after{
+    content:"";position:absolute;width:55vw;height:55vw;border-radius:50%;
+    filter:blur(130px);opacity:.32;animation:float 20s ease-in-out infinite;
+  }
+  .bg-glow::before{background:var(--accent);top:-22vw;left:-14vw}
+  .bg-glow::after{background:var(--accent2);bottom:-28vw;right:-18vw;opacity:.18;animation-delay:-10s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(3vw,2vw) scale(1.12)}}
+
+  .grid-overlay{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse 75% 55% at 50% 0%,#000 35%,transparent 100%);
+    -webkit-mask-image:radial-gradient(ellipse 75% 55% at 50% 0%,#000 35%,transparent 100%);
+  }
+
+  .wrap{
+    width:100%;max-width:760px;margin:0 auto;padding:24px 16px 60px;
+    flex:1;display:flex;flex-direction:column;
+  }
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.02em}
+  .logo-mark{
+    width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-size:.85rem;
+    box-shadow:0 0 22px rgba(124,92,255,.45);
+  }
+  .topbar-right{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .topbar-right strong{color:var(--text);font-weight:700}
+
+  .screen{display:none;animation:fadeUp .45s cubic-bezier(.2,.8,.2,1)}
+  .screen.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+  .hero-title{font-size:clamp(2rem,5.5vw,2.8rem);line-height:1.1;letter-spacing:-.035em;font-weight:900;margin-bottom:16px}
+  .grad{background:linear-gradient(115deg,#fff 15%,var(--accent) 55%,var(--accent2) 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero-sub{color:var(--muted);font-size:1rem;max-width:480px;margin-bottom:30px}
+
+  .mode-label{font-size:.76rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin-bottom:14px;display:block}
+
+  .modes{display:grid;gap:12px;margin-bottom:30px}
+  .mode{
+    display:flex;align-items:center;gap:16px;padding:16px;border-radius:var(--radius);
+    background:var(--card);border:1px solid var(--border);cursor:pointer;transition:.25s;
+    text-align:left;font-family:inherit;color:inherit;width:100%;
+  }
+  .mode:hover{background:rgba(255,255,255,.075);transform:translateY(-2px)}
+  .mode.selected{border-color:rgba(124,92,255,.65);background:linear-gradient(120deg,rgba(124,92,255,.16),rgba(34,211,238,.07));box-shadow:0 0 0 1px rgba(124,92,255,.3),0 12px 34px rgba(124,92,255,.16)}
+  .mode-ico{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;background:rgba(255,255,255,.06);border:1px solid var(--border)}
+  .mode.selected .mode-ico{background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(34,211,238,.2));border-color:rgba(124,92,255,.45)}
+  .mode-txt strong{display:block;font-size:.98rem;font-weight:700;margin-bottom:3px}
+  .mode-txt span{font-size:.84rem;color:var(--muted)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:15px 30px;border-radius:100px;border:1px solid transparent;
+    font-family:inherit;font-size:.96rem;font-weight:700;cursor:pointer;transition:.25s;text-decoration:none;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#5b3df5);color:#fff;box-shadow:0 10px 34px rgba(124,92,255,.38)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(124,92,255,.52)}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-ghost{background:rgba(255,255,255,.05);border-color:var(--border);color:var(--text)}
+  .btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+  .btn-block{width:100%}
+
+  .quiz-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;font-size:.85rem}
+  .q-count{color:var(--muted);font-weight:600}
+  .q-count strong{color:var(--text)}
+  .score-pill{display:flex;align-items:center;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:100px;background:rgba(255,255,255,.05);border:1px solid var(--border);font-size:.8rem;font-weight:700}
+  .pill.flame{color:#fbbf24;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.09)}
+
+  .progress-track{height:6px;border-radius:100px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:8px}
+  .progress-fill{height:100%;width:0%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  
+  .timer-track{height:4px;border-radius:100px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:24px}
+  .timer-fill{height:100%;width:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+
+  .flag-frame{
+    background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:20px;
+    min-height:200px;display:grid;place-items:center;padding:20px;margin-bottom:20px;position:relative;overflow:hidden;
+  }
+  .flag-frame img{max-width:100%;max-height:150px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55);display:block;object-fit:contain}
+  .flag-fallback{font-size:5rem;line-height:1}
+
+  .question-text{text-align:center;font-size:1.1rem;font-weight:600;margin-bottom:20px;letter-spacing:-.01em;padding:0 10px}
+  .question-text span{color:var(--accent2)}
+
+  .options{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:20px}
+  @media(min-width:480px){.options{grid-template-columns:1fr 1fr}}
+  
+  .option{
+    padding:15px;border-radius:15px;background:rgba(255,255,255,.045);border:1px solid var(--border);
+    font-family:inherit;font-size:.92rem;font-weight:600;color:var(--text);cursor:pointer;transition:.22s;
+    display:flex;align-items:center;justify-content:center;text-align:center;min-height:60px;
+  }
+  .option:hover:not(.locked){background:rgba(255,255,255,.095);transform:translateY(-2px);border-color:rgba(255,255,255,.2)}
+  .option .key{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;margin-right:8px;background:rgba(255,255,255,.08);font-size:.7rem;color:var(--muted);font-weight:700}
+  .option.locked{cursor:default}
+  .option.correct{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.65);color:#86efac;box-shadow:0 0 0 1px rgba(34,197,94,.3)}
+  .option.correct .key{background:rgba(34,197,94,.3);color:#86efac}
+  .option.wrong{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55);color:#fca5a5}
+  .option.wrong .key{background:rgba(239,68,68,.3);color:#fca5a5}
+  .option.dim{opacity:.38}
+
+  .option.flag-opt{padding:8px; min-height: 70px;}
+  .option.flag-opt img{height:45px;max-width:100%;border-radius:5px;box-shadow:0 4px 12px rgba(0,0,0,.45);object-fit:contain}
+
+  .feedback{border-radius:15px;padding:14px 16px;margin-bottom:16px;display:none;font-size:.9rem;line-height:1.5;border:1px solid transparent}
+  .feedback.show{display:block;animation:fadeUp .3s ease}
+  .feedback.ok{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.35);color:#a7f3c4}
+  .feedback.no{background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.32);color:#fca5a5}
+  .feedback strong{color:#fff;font-weight:700}
+  .feedback .fb-title{display:block;font-weight:800;margin-bottom:4px;font-size:.95rem}
+
+  .result-card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid var(--border);border-radius:26px;padding:36px 24px;text-align:center;margin-bottom:22px;position:relative;overflow:hidden}
+  .ring{width:140px;height:140px;border-radius:50%;margin:0 auto 20px;display:grid;place-items:center;position:relative}
+  .ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--bg)}
+  .ring-inner{position:relative;text-align:center}
+  .ring-pct{font-size:1.9rem;font-weight:900;letter-spacing:-.04em;line-height:1}
+  .ring-sub{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+
+  .result-title{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+  .result-sub{color:var(--muted);font-size:.9rem;margin-bottom:24px}
+
+  .result-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .rstat{flex:1;min-width:100px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:12px}
+  .rstat-num{font-size:1.3rem;font-weight:800;letter-spacing:-.02em}
+  .rstat-lbl{font-size:.7rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+
+  .review-title{font-size:.78rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:26px 0 12px}
+  .review{display:grid;gap:8px;margin-bottom:24px;max-height:300px;overflow-y:auto;padding-right:5px;}
+  .review-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--border);font-size:.85rem;text-align:left}
+  .review-item img{height:24px;border-radius:3px;flex:0 0 auto;object-fit:contain}
+  .review-item .rname{font-weight:700;flex:1}
+  .review-item .rmiss{color:#fca5a5;font-size:.75rem;text-align:right;flex:0 0 auto}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .actions .btn{flex:1;min-width:130px;padding:14px 20px}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="grid-overlay"></div>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="logo"><span class="logo-mark">🌍</span> GEO QUIZ</div>
+    <div class="topbar-right">Recorde: <strong id="bestScore">—</strong></div>
+  </div>
+
+  <!-- ========== TELA INICIAL ========== -->
+  <section class="screen active" id="screen-start">
+    <h1 class="hero-title">Teste seus conhecimentos<br><span class="grad">de geografia e bandeiras</span></h1>
+    <p class="hero-sub">20 perguntas sortidas, 15 segundos cada. Escolha o nível de dificuldade e mostre que você é fera no assunto.</p>
+
+    <span class="mode-label">Escolha a dificuldade</span>
+    <div class="modes" id="modes">
+      <button class="mode selected" data-diff="easy">
+        <span class="mode-ico">🌱</span>
+        <span class="mode-txt">
+          <strong>Fácil</strong>
+          <span>Países famosos e perguntas básicas</span>
+        </span>
+      </button>
+      <button class="mode" data-diff="medium">
+        <span class="mode-ico">⚡</span>
+        <span class="mode-txt">
+          <strong>Médio</strong>
+          <span>Países conhecidos e geografia geral</span>
+        </span>
+      </button>
+      <button class="mode" data-diff="hard">
+        <span class="mode-ico">🔥</span>
+        <span class="mode-txt">
+          <strong>Difícil</strong>
+          <span>Países menos conhecidos e pegadinhas</span>
+        </span>
+      </button>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="btnStart">Começar o quiz →</button>
+  </section>
+
+  <!-- ========== TELA QUIZ ========== -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-head">
+      <div class="q-count">Pergunta <strong id="qCurrent">1</strong> de <span id="totalQ">20</span></div>
+      <div class="score-pill">
+        <span class="pill flame" id="streakPill" style="display:none">🔥 <span id="streakNum">0</span></span>
+        <span class="pill">✔ <span id="scoreNum">0</span></span>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+
+    <div class="flag-frame" id="flagFrame"></div>
+    <p class="question-text" id="questionText"></p>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <button class="btn btn-primary btn-block" id="btnNext" style="display:none">Próxima →</button>
+  </section>
+
+  <!-- ========== TELA RESULTADO ========== -->
+  <section class="screen" id="screen-result">
+    <div class="result-card">
+      <div class="ring" id="ring">
+        <div class="ring-inner">
+          <div class="ring-pct" id="ringPct">0%</div>
+          <div class="ring-sub">acertos</div>
+        </div>
+      </div>
+      <h2 class="result-title" id="resultTitle"></h2>
+      <p class="result-sub" id="resultSub"></p>
+
+      <div class="result-stats">
+        <div class="rstat">
+          <div class="rstat-num" id="resCorrect">0</div>
+          <div class="rstat-lbl">Acertos</div>
+        </div>
+        <div class="rstat">
+          <div class="rstat-num" id="resStreak">0</div>
+          <div class="rstat-lbl">Sequência</div>
+        </div>
+        <div class="rstat">
+          <div class="rstat-num" id="resBest">—</div>
+          <div class="rstat-lbl">Recorde</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="reviewSection" style="display:none">
+      <div class="review-title">Para revisar</div>
+      <div class="review" id="review"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnPlayAgain">Jogar de novo</button>
+      <button class="btn btn-ghost" id="btnChangeMode">Mudar nível</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   BANCO DE DADOS (30 BANDEIRAS E 20 GEOGRAFIA POR NÍVEL)
+   ========================================================= */
+const FLAGS = {
+  easy: [
+    {n:'Brasil',c:'br'}, {n:'Estados Unidos',c:'us'}, {n:'França',c:'fr'}, {n:'Itália',c:'it'},
+    {n:'Japão',c:'jp'}, {n:'Reino Unido',c:'gb'}, {n:'Canadá',c:'ca'}, {n:'Austrália',c:'au'},
+    {n:'Alemanha',c:'de'}, {n:'Espanha',c:'es'}, {n:'México',c:'mx'}, {n:'Argentina',c:'ar'},
+    {n:'China',c:'cn'}, {n:'Índia',c:'in'}, {n:'Egito',c:'eg'}, {n:'Portugal',c:'pt'},
+    {n:'Coreia do Sul',c:'kr'}, {n:'África do Sul',c:'za'}, {n:'Turquia',c:'tr'}, {n:'Suécia',c:'se'},
+    {n:'Noruega',c:'no'}, {n:'Grécia',c:'gr'}, {n:'Países Baixos',c:'nl'}, {n:'Suíça',c:'ch'},
+    {n:'Chile',c:'cl'}, {n:'Colômbia',c:'co'}, {n:'Peru',c:'pe'}, {n:'Nova Zelândia',c:'nz'},
+    {n:'Tailândia',c:'th'}, {n:'Rússia',c:'ru'}
+  ],
+  medium: [
+    {n:'Cuba',c:'cu'}, {n:'Arábia Saudita',c:'sa'}, {n:'Indonésia',c:'id'}, {n:'Nigéria',c:'ng'},
+    {n:'Polônia',c:'pl'}, {n:'Irlanda',c:'ie'}, {n:'Bélgica',c:'be'}, {n:'Áustria',c:'at'},
+    {n:'Dinamarca',c:'dk'}, {n:'Finlândia',c:'fi'}, {n:'Rep. Tcheca',c:'cz'}, {n:'Hungria',c:'hu'},
+    {n:'Romênia',c:'ro'}, {n:'Ucrânia',c:'ua'}, {n:'Croácia',c:'hr'}, {n:'Sérvia',c:'rs'},
+    {n:'Bulgária',c:'bg'}, {n:'Eslováquia',c:'sk'}, {n:'Eslovênia',c:'si'}, {n:'Lituânia',c:'lt'},
+    {n:'Letônia',c:'lv'}, {n:'Estônia',c:'ee'}, {n:'Islândia',c:'is'}, {n:'Marrocos',c:'ma'},
+    {n:'Quênia',c:'ke'}, {n:'Etiópia',c:'et'}, {n:'Gana',c:'gh'}, {n:'Senegal',c:'sn'},
+    {n:'Tunísia',c:'tn'}, {n:'Argélia',c:'dz'}
+  ],
+  hard: [
+    {n:'Cazaquistão',c:'kz'}, {n:'Sri Lanka',c:'lk'}, {n:'Madagascar',c:'mg'}, {n:'Mongólia',c:'mn'},
+    {n:'Azerbaijão',c:'az'}, {n:'Geórgia',c:'ge'}, {n:'Uzbequistão',c:'uz'}, {n:'Paraguai',c:'py'},
+    {n:'Bolívia',c:'bo'}, {n:'Mianmar',c:'mm'}, {n:'Nepal',c:'np'}, {n:'Camboja',c:'kh'},
+    {n:'Laos',c:'la'}, {n:'Brunei',c:'bn'}, {n:'Butão',c:'bt'}, {n:'Maldivas',c:'mv'},
+    {n:'Fiji',c:'fj'}, {n:'Papua Nova Guiné',c:'pg'}, {n:'Tanzânia',c:'tz'}, {n:'Uganda',c:'ug'},
+    {n:'Zimbábue',c:'zw'}, {n:'Zâmbia',c:'zm'}, {n:'Angola',c:'ao'}, {n:'Moçambique',c:'mz'},
+    {n:'Namíbia',c:'na'}, {n:'Botsuana',c:'bw'}, {n:'Panamá',c:'pa'}, {n:'Costa Rica',c:'cr'},
+    {n:'Uruguai',c:'uy'}, {n:'Jordânia',c:'jo'}
+  ]
+};
+
+const GEO = {
+  easy: [
+    {q:'Qual é a capital do Brasil?', a:'Brasília', opts:['Rio de Janeiro','São Paulo','Brasília','Salvador']},
+    {q:'Qual é o maior oceano do mundo?', a:'Pacífico', opts:['Atlântico','Índico','Pacífico','Ártico']},
+    {q:'Em qual continente fica o Egito?', a:'África', opts:['Ásia','Europa','África','Oceania']},
+    {q:'Qual é a capital da França?', a:'Paris', opts:['Londres','Paris','Roma','Berlim']},
+    {q:'Qual é o maior país da América do Sul?', a:'Brasil', opts:['Argentina','Brasil','Peru','Colômbia']},
+    {q:'Qual é o rio mais extenso do mundo?', a:'Amazonas', opts:['Nilo','Amazonas','Yangtzé','Mississippi']},
+    {q:'Qual é a capital dos Estados Unidos?', a:'Washington D.C.', opts:['Nova York','Los Angeles','Washington D.C.','Chicago']},
+    {q:'Qual desses países fica na Europa?', a:'Itália', opts:['Itália','Japão','Canadá','Austrália']},
+    {q:'Qual é a capital da Itália?', a:'Roma', opts:['Milão','Roma','Veneza','Nápoles']},
+    {q:'Qual é o maior continente do mundo?', a:'Ásia', opts:['África','América','Ásia','Europa']},
+    {q:'Em qual continente fica o deserto do Saara?', a:'África', opts:['Ásia','África','Oceania','Europa']},
+    {q:'Qual é a capital da Espanha?', a:'Madri', opts:['Barcelona','Madri','Lisboa','Sevilha']},
+    {q:'Qual país tem o formato de uma bota?', a:'Itália', opts:['Grécia','Itália','Espanha','Portugal']},
+    {q:'Qual é a maior floresta tropical do mundo?', a:'Amazônia', opts:['Mata Atlântica','Amazônia','Floresta Negra','Taiga']},
+    {q:'Qual é a capital da Argentina?', a:'Buenos Aires', opts:['Santiago','Buenos Aires','Montevidéu','Lima']},
+    {q:'Qual desses é um oceano?', a:'Atlântico', opts:['Mediterrâneo','Atlântico','Vermelho','Cáspio']},
+    {q:'Qual é a capital do Reino Unido?', a:'Londres', opts:['Manchester','Londres','Liverpool','Edimburgo']},
+    {q:'Em qual continente fica o Brasil?', a:'América do Sul', opts:['América do Norte','América Central','América do Sul','Europa']},
+    {q:'Qual é a capital do Japão?', a:'Tóquio', opts:['Pequim','Seul','Tóquio','Bangkok']},
+    {q:'Qual é o país mais populoso da América do Sul?', a:'Brasil', opts:['Colômbia','Brasil','Argentina','Peru']}
+  ],
+  medium: [
+    {q:'Qual é a capital da Austrália?', a:'Camberra', opts:['Sydney','Melbourne','Camberra','Perth']},
+    {q:'Qual é o deserto mais quente do mundo?', a:'Saara', opts:['Gobi','Saara','Atacama','Kalahari']},
+    {q:'Qual é a capital do Canadá?', a:'Ottawa', opts:['Toronto','Vancouver','Montreal','Ottawa']},
+    {q:'Qual é a montanha mais alta do mundo?', a:'Monte Everest', opts:['K2','Monte Everest','Kilimanjaro','Mont Blanc']},
+    {q:'Qual é o menor país do mundo?', a:'Vaticano', opts:['Mônaco','Vaticano','San Marino','Liechtenstein']},
+    {q:'Qual é o continente mais frio do planeta?', a:'Antártida', opt
